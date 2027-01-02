@@ -1133,6 +1133,7 @@ class GrossProfitGenerator:
 
 		query = (
 			query.orderby(purchase_invoice.posting_date, order=frappe.qb.desc)
+			.orderby(purchase_invoice.posting_time, order=frappe.qb.desc)
 			.orderby(purchase_invoice.name, order=frappe.qb.desc)
 			.limit(1)
 		)

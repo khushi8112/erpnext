@@ -1729,6 +1729,29 @@ class TestGrossProfit(ERPNextTestSuite):
 
 		self.assertEqual(self.get_invoice_buying_amount(sinv.name), 90)
 
+	def test_non_stock_item_uses_rate_of_the_purchase_posted_last_on_a_day(self):
+		from erpnext.accounts.doctype.purchase_invoice.test_purchase_invoice import make_purchase_invoice
+
+		item = create_item("_Test Gross Profit Same Day Service", is_stock_item=0).name
+		for posting_time, rate in (("18:00:00", 70), ("09:00:00", 40)):
+			purchase_invoice = make_purchase_invoice(
+				item_code=item,
+				qty=1,
+				rate=rate,
+				cost_center=self.cost_center,
+				posting_date=add_days(nowdate(), -1),
+				posting_time=posting_time,
+				do_not_save=True,
+			)
+			purchase_invoice.set_posting_time = 1
+			purchase_invoice.submit()
+
+		sinv = self.create_sales_invoice(rate=200, do_not_save=True)
+		sinv.items[0].item_code = item
+		sinv.submit()
+
+		self.assertEqual(self.get_invoice_buying_amount(sinv.name), 70)
+
 	def make_stocked_bundle(self):
 		"""Bundle of one unit each of two components valued at 100 and 30."""
 		components = []
